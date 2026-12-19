@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Supply • Operations</title>
+  <link rel="stylesheet" href="style.css" />
+  <header>
+    <div>
+      <b class="brand">◩ &nbsp; Operations</b>
+      <nav><a href="https://github.com/fernando-bravox">Portfolio ↗</a></nav>
+      <small id="mode">LOCAL DEMO</small>
+    </div>
+  </header>
+  <main>
+    <section>
+      <div>
+        <small id="overline"></small>
+        <h1></h1>
+      </div>
+      <button id="new"></button>
+    </section>
+    <div id="metrics"></div>
+    <section class="filters">
+      <input
+        type="search"
+        placeholder="Search records"
+        aria-label="Search records"
+      /><select id="status" aria-label="Filter status"></select
+      ><button class="muted" id="refresh">↻ Refresh</button>
+    </section>
+    <p role="status"></p>
+    <div id="records"></div>
+    <footer>Operations portfolio &nbsp; / &nbsp; Fictional records</footer>
+  </main>
+  <dialog>
+    <form>
+      <section>
+        <h2></h2>
+        <button type="button" class="muted" aria-label="Close">×</button>
+      </section>
+      <div id="fields"></div>
+      <p role="alert"></p>
+      <button id="save">Save</button>
+    </form>
+  </dialog>
+  <script src="app.js"></script>
+</html>
