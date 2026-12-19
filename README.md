@@ -4,11 +4,13 @@
 
 Approve the hydraulic seals request. A $212 purchase order is created. Repeat decisions are rejected.
 
-[Open live demo ↗](https://fernando-bravox.github.io/fernando-bravox/workshop.html#supply) · [All seven projects](https://fernando-bravox.github.io/fernando-bravox/)
+[Open live demo ↗](https://fernando-bravox.github.io/fernando-bravox/supply.html) · [All seven projects](https://fernando-bravox.github.io/fernando-bravox/)
 
 ![Supply application](preview.jpg)
 
 ## Try it
+
+Filter purchase requests, review approvals, print the list or export the matching records. The interface starts in English. Choose ES for Spanish or EN to switch back. The browser remembers your selection.
 
 Download [index.html](https://github.com/fernando-bravox/supply-procurement/raw/refs/heads/main/index.html) and open it locally in a desktop browser. The standalone demo saves changes in browser storage and uses fictional data. The API edition runs separately.
 
