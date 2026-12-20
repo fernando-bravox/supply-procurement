@@ -201,6 +201,7 @@ async function sync(cmd) {
             }
           : {},
       );
+      if(res.status===401){location.replace('account.php?lang='+lang);return;}
       data = await res.json();
       if (!res.ok) throw Error(data.error);
     }
@@ -343,6 +344,7 @@ let visibleRows = [];
 function localize() {
   const supply = true;
   lang = readLanguage();
+  const accountLink=document.querySelector("#account-link"); if(accountLink){accountLink.hidden=offline;accountLink.href="account.php?lang="+lang;accountLink.textContent=lang==="es"?"Mi cuenta":"My account";}
   document.documentElement.lang = lang;
   document
     .querySelectorAll(".langs button")
