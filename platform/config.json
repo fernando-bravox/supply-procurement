@@ -2,7 +2,8 @@
   "id": "supply",
   "port": 4105,
   "keys": [
-    "operations-v1-supply"
+    "operations-v1-supply",
+    "sections"
   ],
   "cover": "../preview.jpg",
   "app": "../index.html"

@@ -8,6 +8,16 @@ Create, edit and remove pending requisitions. Review quantities and costs, then 
 
 ![Supply application](preview.jpg)
 
+## Workspace navigation
+
+**Overview** · Requests · Purchase orders · Supplier quotes · Deliveries · Spend report
+
+**Resumen** · Solicitudes · Órdenes de compra · Cotizaciones · Entregas · Gastos por área
+
+Open a report row to schedule a follow-up. Search and filter the report before exporting CSV. The calendar and supplier quotes records are saved with the active account and workspace. Guest changes last only for the current visit.
+
+Entra desde el portafolio o usa el servidor SQLite para ver las seis secciones. El archivo HTML sin sesión mantiene la vista principal.
+
 ## Run Supply with accounts and SQLite
 
 [Download this repository as a ZIP](https://github.com/fernando-bravox/supply-procurement/archive/refs/heads/main.zip). Extract it, open a terminal at the repository root and use Node.js 24. This edition uses built-in Node modules and the bundled browser client.
