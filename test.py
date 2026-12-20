@@ -1,5 +1,13 @@
 """Integration tests for a disposable local installation. Creates fictional records."""
-import json
+import json, http.cookiejar, urllib.parse, re, uuid
+from urllib.request import build_opener, HTTPCookieProcessor
+opener=build_opener(HTTPCookieProcessor(http.cookiejar.CookieJar()))
+base='http://127.0.0.1:8181/'
+page=opener.open(base+'account.php?mode=register').read().decode()
+csrf=re.search(r'name="csrf" value="([a-f0-9]+)"',page).group(1)
+registration={'action':'register','csrf':csrf,'name':'Test user','email':uuid.uuid4().hex+'@example.test','password':'local-testing-password'}
+opener.open(base+'account.php?mode=register',urllib.parse.urlencode(registration).encode()).close()
+
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError
 
@@ -8,7 +16,7 @@ def api(app, status=200, **payload):
     req = Request(url, data=json.dumps(payload).encode() if payload else None,
                   headers={'Content-Type': 'application/json'})
     try:
-        response = urlopen(req, timeout=12)
+        response = opener.open(req, timeout=12)
     except HTTPError as error:
         response = error
     with response:
