@@ -1,0 +1,9 @@
+{
+  "id": "supply",
+  "port": 4105,
+  "keys": [
+    "operations-v1-supply"
+  ],
+  "cover": "../preview.jpg",
+  "app": "../index.html"
+}
