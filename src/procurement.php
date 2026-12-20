@@ -4,13 +4,22 @@ declare(strict_types=1);
 function procurement(?array $input): array {
     $db = new PDO(getenv('MYSQL_DSN') ?: 'mysql:host=127.0.0.1;dbname=operations;charset=utf8mb4',
         getenv('MYSQL_USER') ?: 'operations', getenv('MYSQL_PASSWORD') ?: '',
-        [PDO::ATTR_EMULATE_PREPARES => false, PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+        [PDO::MYSQL_ATTR_FOUND_ROWS => true, PDO::ATTR_EMULATE_PREPARES => false, PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
     if ($input !== null) {
         $action = $input['action'] ?? '';
-        if ($action === 'create') {
+        if ($action === 'delete') {
+            $q=$db->prepare("DELETE FROM requisitions WHERE id=? AND status='Pending'");
+            $q->execute([number($input,'id',2147483647)]);
+            if ($q->rowCount()!==1) throw new DomainException('Request already processed or missing.');
+        } elseif ($action === 'create' || $action === 'update') {
             $row = [title($input), option($input,'area',['Workshop','Logistics','Facilities']),
                     number($input,'qty',1000),number($input,'cents',10000000)];
-            $db->prepare('INSERT INTO requisitions(title,area,qty,cents) VALUES(?,?,?,?)')->execute($row);
+            if ($action === 'update') {
+                $row[]=number($input,'id',2147483647);
+                $q=$db->prepare("UPDATE requisitions SET title=?,area=?,qty=?,cents=? WHERE id=? AND status='Pending'");
+                $q->execute($row);
+                if ($q->rowCount()!==1) throw new DomainException('Request already processed or missing.');
+            } else $db->prepare('INSERT INTO requisitions(title,area,qty,cents) VALUES(?,?,?,?)')->execute($row);
         } else {
             $status = option($input,'action',['Approved','Declined']);
             $id = number($input,'id',2147483647);

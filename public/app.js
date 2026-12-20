@@ -1,4 +1,4 @@
-const es = {
+const es = {Edit:"Editar", Delete:"Eliminar", "Delete this record?":"¿Eliminar este registro?",
   Workshop: "Taller",
   Logistics: "Logística",
   Facilities: "Instalaciones",
@@ -160,8 +160,12 @@ function local(cmd) {
   if (cmd) {
     const row = data.find((x) => x.id === cmd.id);
     if (cmd.action === "create")
-      data.unshift({ ...cmd, status: states[app][0], id: data.length + 1 });
-    else if (app === "supply" && row?.status === "Pending") {
+      data.unshift({ ...cmd, status: states[app][0], id: Math.max(0,...data.map(x=>x.id))+1 });
+    else if(["update","delete"].includes(cmd.action)){
+   if(!row||row.status!==states[app][0])throw Error("Record changed. Refresh and retry.");
+   if(cmd.action==="delete")data.splice(data.indexOf(row),1);
+   else Object.assign(row,cmd,{status:states[app][0]})
+  }else if (app === "supply" && row?.status === "Pending") {
       row.status = cmd.action;
       if (cmd.action === "Approved") {
         row.po = row.id;
@@ -213,7 +217,7 @@ async function sync(cmd) {
   }
 }
 function render() {
-  const supply = app === "supply";
+  const supply = true;
   const grouped = states[app].map((stage) =>
     rows.filter((r) => r.status === stage),
   );
@@ -249,28 +253,24 @@ function render() {
   visibleRows = visible;
   const action = (r, label, kind = "") =>
     `<button data-index="${rows.indexOf(r)}" class="${kind}">${t(label)}</button>`;
+  const controls=r=>'<div class="controls">'+["Edit","Delete"].map(x=>'<button class="muted" data-op="'+x+'" data-index="'+rows.indexOf(r)+'">'+t(x)+'</button>').join("")+'</div>';
   const badge = (name, color) => `<em class="c${color}">${safe(t(name))}</em>`;
   const list = $("#records");
-  if (supply) {
+
     list.innerHTML =
       visible
         .map(
           (r) =>
-            `<article class="line"><div><small>REQ-${r.id} · ${safe(t(r.area))}</small><h3>${safe(t(r.title))}</h3></div><div><b>${usd(r.qty * r.cents)}</b><small>${r.qty} × ${usd(r.cents)}</small></div><div>${badge(r.status, states.supply.indexOf(r.status))}</div><div>${r.status === "Pending" ? action(r, "Review") : r.po ? "PO-" + r.po : "—"}</div></article>`,
+            `<article class="line"><div><small>REQ-${r.id} · ${safe(t(r.area))}</small><h3>${safe(t(r.title))}</h3></div><div><b>${usd(r.qty * r.cents)}</b><small>${r.qty} × ${usd(r.cents)}</small></div><div>${badge(r.status, states.supply.indexOf(r.status))}</div><div>${r.status === "Pending" ? action(r, "Review")+controls(r) : r.po ? "PO-" + r.po : "—"}</div></article>`,
         )
         .join("") || "<article>" + t("No requests found") + "</article>";
-  } else {
-    list.innerHTML = states.shift
-      .map((stage, i) => {
-        const cards = visible.filter((r) => r.status === stage);
-        return `<div class="lane"><h3>${t(stage)} · ${cards.length}</h3>${cards.map((r) => `<article>${badge(r.priority, ["High", "Low", "Normal"].indexOf(r.priority))}<small>${safe(t(r.asset))}</small><h3>${safe(t(r.title))}</h3>${(r.history || []).map((h) => "<p>" + safe(t(h.note)) + "</p>").join("")}${i < 2 ? action(r, i ? "Close order" : "Start work", "muted") : ""}</article>`).join("") || "<p>" + t("No orders") + "</p>"}</div>`;
-      })
-      .join("");
-  }
+
 }
-function openForm(row) {
+let editing=null;
+function openForm(row,update=null) {
+ editing=update;
   selected = row;
-  const supply = app === "supply";
+  const supply = true;
   $("h2").textContent = t(
     row ? row.title : supply ? "New requisition" : "New work order",
   );
@@ -300,7 +300,11 @@ function openForm(row) {
         ]) +
         options("priority", "Priority", ["Normal", "High", "Low"]);
   $("[role=alert]").textContent = "";
-  $("dialog").showModal();
+  if(editing){
+ $("h2").textContent=t("Edit");
+ for(const field of document.querySelectorAll("#fields [name]"))field.value=field.name==="price"?editing.cents/100:editing[field.name]
+ }
+ $("dialog").showModal();
 }
 $("form").onsubmit = async (e) => {
   e.preventDefault();
@@ -315,7 +319,7 @@ $("form").onsubmit = async (e) => {
     await sync(
       selected
         ? { action: "advance", id: selected.id, from: selected.status, ...data }
-        : { action: "create", ...data },
+        : editing?{action:"update",id:editing.id,from:editing.status,...data}:{ action: "create", ...data },
     );
   } finally {
     $("#save").disabled = false;
@@ -323,7 +327,12 @@ $("form").onsubmit = async (e) => {
 };
 $("#records").onclick = (e) => {
   if (e.target.dataset.index !== undefined)
-    openForm(rows[e.target.dataset.index]);
+    {
+ const row=rows[e.target.dataset.index];
+ if(e.target.dataset.op==="Delete"){if(confirm(t("Delete this record?")))sync({action:"delete",id:row.id,from:row.status})}
+ else if(e.target.dataset.op==="Edit")openForm(null,row)
+ else openForm(row)
+ }
 };
 $("#new").onclick = () => openForm(null);
 $("dialog button").onclick = () => $("dialog").close();
@@ -332,7 +341,7 @@ $("input[type=search]").oninput = render;
 $("#status").onchange = render;
 let visibleRows = [];
 function localize() {
-  const supply = app === "supply";
+  const supply = true;
   lang = readLanguage();
   document.documentElement.lang = lang;
   document
@@ -362,14 +371,14 @@ function localize() {
   const search = $("input[type=search]");
   search.placeholder = t("Search records");
   search.setAttribute("aria-label", search.placeholder);
-  $(".brand").textContent = "◩ " + t("Operations");
+  $(".brand").textContent = "◫  Supply";
   $("#refresh").textContent = t("↻ Refresh");
   $("#save").textContent = t("Save");
   $("dialog button").setAttribute("aria-label", t("Close"));
   $("footer").textContent =
     lang === "es"
-      ? "Operaciones · Datos ficticios"
-      : "Operations · Fictional records";
+      ? "Datos de ejemplo"
+      : "Sample records";
   $("#export").textContent = t("Export CSV");
   $("#print").textContent = t("Print");
   $("[role=status]").textContent = "";
@@ -390,7 +399,7 @@ window.addEventListener("pageshow", () => {
 });
 $("#print").onclick = () => window.print();
 $("#export").onclick = () => {
-  const supply = app === "supply";
+  const supply = true;
   const headers = supply
     ? [
         "ID",
@@ -449,7 +458,7 @@ function route() {
   $("dialog").close();
   app = "supply";
   document.body.className = app;
-  const supply = app === "supply";
+  const supply = true;
   localize();
   $("input[type=search]").value = "";
   rows = [];

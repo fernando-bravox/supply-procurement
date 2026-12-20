@@ -412,3 +412,9 @@ header > div {
     --dim: black;
   }
 }
+
+.controls{display:flex;gap:5px;margin-top:6px;flex-wrap:wrap}.controls button{font-size:12px;margin:0;padding:6px}.controls button:last-child{color:#bb3442;background:#ffe8ea}
+@media(min-width:800px){.line{grid-template-columns:2fr 1fr 1fr 155px}.line .controls{justify-content:flex-end}} 
+
+body{--accent:#784229;--bg:#f7f3ef;--edge:#e6d9ce;--ink:#372621;--dim:#785e50}
+h1,.brand{font-family:Georgia,serif;font-weight:400}article,.line,button{border-radius:5px}#metrics article:nth-child(2){background:#f6e6cc}#metrics article:last-child{background:#d9e8dd}.line{margin-bottom:0;border-bottom:0}.line:last-child{border-bottom:1px solid var(--edge)}
